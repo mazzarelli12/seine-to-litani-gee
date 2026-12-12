@@ -1,0 +1,7 @@
+class,n_val,mapped_km2,adjusted_km2,ci95_km2,users_acc,producers_acc
+Tree-covered areas,150,840.9,864.5,61.8,0.86,0.836
+Grassland and shrub-covered,150,2596.9,2990.0,100.7,0.973,0.845
+Herbaceous crops,150,714.4,566.5,90.7,0.6,0.757
+Artificial surfaces,150,423.0,203.9,40.3,0.42,0.871
+Inland water bodies,150,23.1,7.3,1.8,0.307,0.967
+Herbaceous wetland,150,36.1,2.0,1.3,0.047,0.846

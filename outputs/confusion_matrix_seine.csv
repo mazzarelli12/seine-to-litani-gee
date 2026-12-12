@@ -1,0 +1,7 @@
+map,Tree-covered areas,Grassland and shrub-covered,Herbaceous crops,Artificial surfaces,Inland water bodies,Herbaceous wetland
+Tree-covered areas,144,3,3,0,0,0
+Grassland and shrub-covered,25,66,58,1,0,0
+Herbaceous crops,0,5,144,1,0,0
+Artificial surfaces,12,22,65,51,0,0
+Inland water bodies,17,1,1,1,129,1
+Herbaceous wetland,36,24,21,0,43,26
