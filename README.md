@@ -1,28 +1,31 @@
 # From Seine to Litani: monitoring land cover and reservoir water with Sentinel-2
 
 **Develop and validate in a basin with plenty of data, transfer to a data-poor one.**
-Three Sentinel-2 methods (land cover, reservoir water, irrigated cropland) run **in both basins with the same code and thresholds**. In the upper Seine basin (France) reference data are published, so each method is checked or calibrated there. It is then applied unchanged to the Bekaa Valley and the Litani river (Lebanon), where irrigation dominates water use and public monitoring data are scarce.
 
-Everything runs in Google Earth Engine through the Python API: three notebooks share one Sentinel-2 pre-processing module (`s2tools.py`).
+Three Sentinel-2 methods (land cover, reservoir water, irrigated cropland) run **in both basins with the same code and thresholds**:
+- **Upper Seine (France):** reference data are published, so each method is checked or calibrated here.
+- **Bekaa Valley / Litani (Lebanon):** irrigation dominates water use and public monitoring data are scarce. The methods are applied here unchanged.
+
+Everything runs in Google Earth Engine through the Python API. The three notebooks share one Sentinel-2 pre-processing module (`s2tools.py`).
 
 ![Location of the two study areas](figures/location_map.png)
 
-*The two study areas have the same make-up, a reservoir and the irrigated cropland around it (about 70–95 km across): Champagne, upstream of Paris, with the Seine Grands Lacs reservoirs that sustain low flows in Paris; and the Bekaa Valley with Lake Qaraoun on the Litani.*
+*Both areas have the same layout, a reservoir with irrigated cropland around it (about 70–95 km across). Champagne, upstream of Paris, holds the Seine Grands Lacs reservoirs that sustain low flows in Paris. The Bekaa holds Lake Qaraoun on the Litani.*
 
 ## Key results
-- **Land cover, 10 m, 6 SEEA/LCCS classes:** area-weighted agreement with ESA WorldCover **84 % ± 2 %** in Champagne and **83 % ± 2 %** in the Bekaa. Cropland is mapped well in Champagne (user's accuracy 96 %), less so in the Bekaa (60 %).
-- **Reservoirs, monthly 2017–2025:** the large Seine reservoirs reach the same full surface every year. Qaraoun does not: its yearly peak ranges from 10.8 km² (2019, 2024) down to 5.5 km² (2025). This is consistent with the [water-quantity indicators](https://www.litani.gov.lb/en-US/indicators/indicatorswaterquantity) published by the Litani River Authority.
-- **Irrigation, calibrated in Champagne:** the NDMI rule places irrigation where withdrawals are declared (Spearman **0.72** across ~7 × 6 km cells, vs 0.69 for an NDVI-only rule). It does **not** track year-to-year volumes: the mapped area is largest in the wettest summers.
-- **Irrigation, transferred to the Bekaa:** 41–75 km² of irrigated summer crops per year (6–11 % of flat cropland). The smallest area (2025) coincides with the lowest spring storage in Qaraoun.
+- **Land cover (10 m, 6 SEEA/LCCS classes):** area-weighted agreement with ESA WorldCover is **84 % ± 2 %** in Champagne and **83 % ± 2 %** in the Bekaa. Cropland is mapped well in Champagne (user's accuracy 96 %) and less well in the Bekaa (60 %).
+- **Reservoirs (monthly, 2017–2025):** the large Seine reservoirs reach the same full surface every year. Qaraoun does not: its yearly peak goes from 10.8 km² (2019, 2024) down to 5.5 km² (2025). This is consistent with the [water-quantity indicators](https://www.litani.gov.lb/en-US/indicators/indicatorswaterquantity) of the Litani River Authority.
+- **Irrigation, calibrated in Champagne:** the map puts irrigation where withdrawals are declared (Spearman **0.72** over ~7 × 6 km cells, against 0.69 with NDVI alone). It does **not** follow year-to-year volumes.
+- **Irrigation, transferred to the Bekaa:** 41–75 km² of irrigated summer crops per year (6–11 % of flat cropland). The smallest area (2025) is the year with the lowest spring storage in Qaraoun.
 
-## What the notebooks do
+## Notebooks
 | Notebook | Seine (check) | Bekaa / Litani (transfer) | Output |
 |---|---|---|---|
-| [`01_landcover`](01_landcover.ipynb) | Champagne humide + crayeuse | Bekaa Valley | 10 m land-cover maps 2025, accuracy assessment in both |
-| [`02_reservoirs_water`](02_reservoirs_water.ipynb) | 4 Seine Grands Lacs reservoirs | Lake Qaraoun | Monthly water surface 2017–2025, seasonal filling cycles |
-| [`03_irrigation`](03_irrigation.ipynb) | Champagne, calibrated on declared withdrawals | Bekaa Valley, same thresholds | Irrigated cropland per year; Bekaa compared with Qaraoun storage |
+| [`01_landcover`](01_landcover.ipynb) | Champagne humide + crayeuse | Bekaa Valley | 10 m land-cover maps 2025, accuracy in both |
+| [`02_reservoirs_water`](02_reservoirs_water.ipynb) | 4 Seine Grands Lacs reservoirs | Lake Qaraoun | Monthly water surface 2017–2025, filling cycles |
+| [`03_irrigation`](03_irrigation.ipynb) | Champagne, calibrated on declared withdrawals | Bekaa Valley, same thresholds | Irrigated cropland per year, compared with Qaraoun storage |
 
-The three steps form a chain: 01's cropland class is the mask for 03, and 03 reads Qaraoun storage from 02. The study areas and the shared code (Earth Engine connection, Cloud Score+ masking, spectral indices, previews) are set once in `s2tools.py`.
+The steps form a chain: the cropland class from 01 is the mask for 03, and 03 reads Qaraoun storage from 02.
 
 ## Results
 
@@ -39,7 +42,7 @@ The three steps form a chain: 01's cropland class is the mask for 03, and 03 rea
 | Kappa | 0.55 | 0.44 |
 | Validation points | 900 | 900 |
 
-User's / producer's accuracy by class (agreement with WorldCover):
+User's (UA) and producer's (PA) accuracy by class, as agreement with WorldCover:
 
 | Class | Champagne UA | Champagne PA | Bekaa UA | Bekaa PA |
 |---|---|---|---|---|
@@ -50,31 +53,45 @@ User's / producer's accuracy by class (agreement with WorldCover):
 | Inland water bodies | 0.86 | 0.88 | 0.31 | 0.97 |
 | Herbaceous wetland | 0.17 | 0.92 | 0.05 | 0.85 |
 
-The dominant class of each region is mapped well (crops in Champagne, grassland and shrub in the Bekaa), which keeps the area-weighted figure high. Rare classes are over-mapped: user's accuracy is low for artificial surfaces and wetland in both regions, and for water in the Bekaa. In the Bekaa, 46 of the 150 points mapped as crops are grassland/shrub in WorldCover. Area estimates corrected for these errors (Olofsson et al., 2014): herbaceous crops **5 081 ± 177 km²** in Champagne (mapped 4 572) and **567 ± 91 km²** in the Bekaa (mapped 714). Full tables: `outputs/accuracy_by_class_<region>.csv`, `outputs/confusion_matrix_<region>.csv`.
+- The dominant class of each region is mapped well (crops in Champagne, grassland and shrub in the Bekaa), which keeps the overall figure high.
+- Rare classes are over-mapped: low user's accuracy for artificial surfaces and wetland in both regions, and for water in the Bekaa.
+- In the Bekaa, 46 of the 150 points mapped as crops are grassland/shrub in WorldCover.
+- Area of herbaceous crops corrected for these errors (Olofsson et al., 2014): **5 081 ± 177 km²** in Champagne (mapped: 4 572) and **567 ± 91 km²** in the Bekaa (mapped: 714).
+
+Full tables: `outputs/accuracy_by_class_<region>.csv`, `outputs/confusion_matrix_<region>.csv`.
 
 ### 2. Reservoir water surface 2017–2025
 ![Seasonal cycle](figures/reservoir_seasonal_cycle.png)
 
-The Seine reservoirs follow their operating rule: they fill in winter, the three large ones are full from March to July (≥ 96 % of the maximum surface on average; Pannecière 79–91 %) and are drawn down from August to support summer low flows, reaching their minimum in November. The three large ones come back to the same full surface every year (Der-Chantecoq 41.6–42.0 km², Orient 25.0–25.3 km²). Qaraoun is never full on average (peak 81 % in June) and its yearly peak varies widely: 10.3–10.8 km² in 2019, 2020, 2022 and 2024, 6.5 km² in 2018, and 5.5 km² in 2025, the lowest of the series. Monthly series per lake: [`figures/reservoir_water_2017_2025.png`](figures/reservoir_water_2017_2025.png), `outputs/reservoir_water_monthly.csv`.
+- **Seine:** the reservoirs follow their operating rule. They fill in winter, are full from March to July (the three large ones ≥ 96 % of the maximum surface on average; Pannecière 79–91 %), and are drawn down from August to support summer low flows, with a minimum in November. The large ones return to the same full surface every year (Der-Chantecoq 41.6–42.0 km², Orient 25.0–25.3 km²).
+- **Qaraoun:** never full on average (peak 81 % in June). Its yearly peak varies widely: 10.3–10.8 km² in 2019, 2020, 2022 and 2024, 6.5 km² in 2018, and 5.5 km² in 2025, the lowest of the series.
+
+Monthly series per lake: [`figures/reservoir_water_2017_2025.png`](figures/reservoir_water_2017_2025.png), `outputs/reservoir_water_monthly.csv`.
 
 ### 3. Irrigated cropland
-**Seine check.** The NDMI threshold kept is **0.15**: mean Spearman correlation between mapped irrigated area and declared withdrawals per cell is **0.72** over 2019–2024 (from 0.69 to 0.74 by year), against 0.69 with the NDVI-only rule. Adding the water-stress test helps most in 2019 (0.60 → 0.71). Across years, however, the mapped area and the declared volume move in **opposite directions** (r = −0.97, n = 6): the two wettest summers (2021 and 2024, July–August P − PET of −115 and −194 mm, against about −450 mm in the dry years) have the largest mapped area (1 305 and 1 375 km²) and the smallest withdrawals (18 and 17 Mm³). In wet summers rainfed crops are not stressed and pass the rule. The map locates irrigation, but its yearly total is not a measure of irrigation.
-
 <p align="center">
   <img src="figures/seine_irrigation_vs_withdrawals.png" width="45%" alt="Champagne: irrigated area vs withdrawals per cell">
   <img src="figures/irrigated_bekaa_2025.png" width="45%" alt="Bekaa: irrigated cropland 2025 (green) on Sentinel-2">
 </p>
 
-**Bekaa transfer.** With the same thresholds, irrigated summer crops cover 41–75 km² per year, 6–11 % of the 666 km² of flat cropland; the NDVI-only rule would give 3–4 times more (164–237 km²). Summers in the Bekaa are equally dry every year (P − PET −442 to −472 mm), so the wet-summer problem seen in Champagne does not arise there. The area is largest in 2019 (75 km²) and smallest in 2025 (41 km²), the year Qaraoun's spring surface (the larger of April and May) was also the lowest (5.4 km², against 8.5–10.8 km² in other years). Over the seven years the rank correlation between the two is 0.57: 2025 is the clearest match, and seven years are too few to say more.
+**Seine check**
+- NDMI threshold kept: **0.15**. Mean Spearman correlation between mapped irrigated area and declared withdrawals per cell: **0.72** over 2019–2024 (0.69 to 0.74 by year), against 0.69 with NDVI alone. The water-stress test helps most in 2019 (0.60 → 0.71).
+- Across years, mapped area and declared volume move in **opposite directions** (r = −0.97, n = 6). The two wettest summers (2021 and 2024, July–August P − PET of −115 and −194 mm, against about −450 mm in dry years) have the largest mapped area (1 305 and 1 375 km²) and the smallest withdrawals (18 and 17 Mm³). In wet summers, rainfed crops are not stressed and pass the rule.
+- So the map shows **where** irrigation is, but its yearly total does not measure **how much**.
+
+**Bekaa transfer**
+- Same thresholds: irrigated summer crops cover 41–75 km² per year, 6–11 % of the 666 km² of flat cropland. NDVI alone would give 3–4 times more (164–237 km²).
+- Bekaa summers are equally dry every year (P − PET −442 to −472 mm), so the wet-summer problem seen in Champagne does not arise.
+- The area is largest in 2019 (75 km²) and smallest in 2025 (41 km²). 2025 is also the year with the lowest spring surface in Qaraoun (larger of April and May: 5.4 km², against 8.5–10.8 km² in other years). Rank correlation over the seven years: 0.57. 2025 is the clearest match; seven years are too few to say more.
 
 ![Irrigated area vs Qaraoun](figures/bekaa_irrigated_vs_qaraoun.png)
 
 ## Method
-**A. Land cover.** Median Sentinel-2 composites for spring (Apr–Jun) and summer (Jul–Sep) 2025, so that crop stages are separated. 30 predictors: 10 bands plus NDVI, NDWI, MNDWI and NDBI for each season, plus elevation and slope. Random Forest with 200 trees, 600 stratified training samples per class, labels from WorldCover mapped to six SEEA land-cover classes (based on FAO LCCS): trees (WorldCover 10), grassland and shrub (20, 30), herbaceous crops (40), artificial (50), water (80), herbaceous wetland (90). Accuracy: a separate sample stratified by map class (150 points per class), confusion matrix, user's and producer's accuracy, kappa, area-weighted accuracy and area estimates with 95 % CIs (Olofsson et al., 2014).
+**A. Land cover.** Median Sentinel-2 composites for spring (Apr–Jun) and summer (Jul–Sep) 2025, to separate crop stages. 30 predictors: 10 bands plus NDVI, NDWI, MNDWI and NDBI per season, plus elevation and slope. Random Forest (200 trees, 600 stratified training samples per class). Labels from WorldCover mapped to six SEEA land-cover classes (based on FAO LCCS): trees (WorldCover 10), grassland and shrub (20, 30), herbaceous crops (40), artificial (50), water (80), herbaceous wetland (90). Accuracy: separate sample stratified by map class (150 points per class), confusion matrix, user's and producer's accuracy, kappa, area-weighted accuracy and area estimates with 95 % CIs (Olofsson et al., 2014).
 
-**B. Reservoirs.** Monthly cloud-masked composites; water = MNDWI > 0 inside the JRC maximum water extent; months with less than 90 % cloud-free lake area are dropped (6 of 525). Relative filling = surface ÷ maximum observed, to compare lakes of different size.
+**B. Reservoirs.** Monthly cloud-masked composites. Water = MNDWI > 0 inside the JRC maximum water extent. Months with less than 90 % cloud-free lake area are dropped (6 of 525). Relative filling = surface ÷ maximum observed, to compare lakes of different sizes.
 
-**C. Irrigated cropland.** A pixel of the *herbaceous crops* class (map A, slope < 5°) is irrigated when it carries a summer crop (90th percentile of NDVI, July–September, ≥ 0.40) **and** that crop is not water-stressed in the driest weeks (median NDMI, 15 July–31 August, ≥ threshold). The threshold is chosen in Champagne as the one whose map best matches declared withdrawals (BNPE) over a grid of ~7 × 6 km cells (Spearman correlation), then used unchanged in the Bekaa.
+**C. Irrigated cropland.** A *herbaceous crops* pixel (map A, slope < 5°) is irrigated if it carries a summer crop (NDVI 90th percentile, July–September, ≥ 0.40) **and** that crop is not water-stressed in the driest weeks (median NDMI, 15 July–31 August, ≥ threshold). The threshold is the one whose Champagne map best matches declared withdrawals (BNPE) on a ~7 × 6 km grid (Spearman correlation). It is then used unchanged in the Bekaa.
 
 ## Data
 | Data | Earth Engine ID / source | Use |
@@ -89,13 +106,20 @@ The Seine reservoirs follow their operating rule: they fill in winter, the three
 | BNPE water withdrawals | [Hub'Eau API](https://hubeau.eaufrance.fr/page/api-prelevements-eau) | Declared irrigation withdrawals, Seine calibration |
 
 ## Limitations
-- Land-cover accuracy is **agreement with WorldCover 2021** (a map with its own errors, four years older than the imagery), not true accuracy, in both regions. Training and validation points come from the same reference map, so a few may coincide.
-- Rare classes (wetland, artificial surfaces, water in the Bekaa) have low user's accuracy and wide confidence intervals. Bekaa cropland is partly confused with grassland/shrub, and that mask feeds the irrigation map.
-- Reservoir surfaces are a proxy for volume; converting needs each lake's surface–volume curve. The JRC maximum extent is close to the published surface for Der-Chantecoq (43 vs ~48 km²), Orient (26 vs ~23) and Qaraoun (11 vs ~12), but well below it for Amance + Temple (9 vs ~23) and Pannecière (2.4 vs ~5): those two boxes need checking. A few isolated near-zero months for Qaraoun (April 2017, May 2019, March 2025) are probably masking artefacts. The 6 dropped months are all in November–February, so the filling phase has gaps.
-- Irrigation in the Seine is checked against **declared withdrawal volumes**, not mapped irrigated fields: volume per cell depends on crops and weather as well as area, and a borehole may serve fields in the next cell. The threshold is chosen and scored on the same cells and years, so the Spearman value is optimistic; a leave-one-year-out check would be fairer.
-- The NDMI threshold is **weakly constrained**: the mean Spearman correlation is 0.72 for every threshold from 0.05 to 0.20 (0.71 at 0.25 and 0.30), so the Seine data barely separate them, yet the irrigated area mapped in the Bekaa depends on that choice. A table of Bekaa areas for each candidate threshold would show how much.
-- In Champagne the mapped totals are **not plausible as irrigated area**: dividing the declared volume by the mapped area gives only 13–40 mm of water per year (`outputs/irrigated_area_seine.csv`), which suggests the rule counts far more land as irrigated than is actually watered there.
-- The Bekaa irrigation map has **no ground truth** and uses thresholds calibrated in another climate. Orchards and vineyards (mapped as trees) are left out, and the 2025 cropland mask is used for every year. Seven years are too few to link irrigated area to Qaraoun storage.
+**Land cover**
+- Accuracy is **agreement with WorldCover 2021**, not true accuracy. WorldCover has its own errors and is four years older than the imagery. Training and validation points come from the same map.
+- Rare classes have low user's accuracy and wide intervals. Bekaa cropland is partly confused with grassland/shrub, and this mask feeds the irrigation map.
+
+**Reservoirs**
+- **Surface is not volume**: converting needs each lake's surface–volume curve.
+- The lake boxes are approximate. JRC maximum extent vs published surface: close for Der-Chantecoq (43 vs ~48 km²), Orient (26 vs ~23) and Qaraoun (11 vs ~12); too small for Amance + Temple (9 vs ~23) and Pannecière (2.4 vs ~5).
+- Gaps: the 6 dropped months are all in November–February; three isolated near-zero months for Qaraoun are probably masking artefacts.
+
+**Irrigation**
+- Seine calibration uses **declared volumes**, not mapped irrigated fields. The threshold is chosen and scored on the same data, so 0.72 is optimistic (a leave-one-year-out check would be fairer).
+- The threshold is **weakly constrained**: every value from 0.05 to 0.20 gives 0.72, yet the Bekaa area depends on that choice.
+- Champagne totals are **too large to be real irrigated area**: declared volume ÷ mapped area gives only 13–40 mm/year.
+- The Bekaa map has **no ground truth**. Orchards and vineyards are left out, and the 2025 cropland mask is used for all years.
 
 ## Next steps
 - Water **consumption** in the Bekaa from FAO WaPOR evapotranspiration.
